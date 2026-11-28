@@ -10,7 +10,7 @@
     },
     {
       "name": "Line In",
-      "components": ["audioin", "sendmtx"]
+      "components": ["audioin", "dbmeas", "sendmtx"]
     },
     {
       "name": "Bus",
