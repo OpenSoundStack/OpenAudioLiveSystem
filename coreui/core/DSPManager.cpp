@@ -52,6 +52,14 @@ bool DSPManager::init_dsp_manager(const NetworkConfig& netconfig) {
                 std::cout << "Last command executed successfully on DSP (ID = " << (int)hdr.sender_uid << ")" << std::endl;
             } else if (pck.packet_data.response == ControlResponseCode::ROUTE_OK) {
                 std::cout << "Routing transaction " << (int)pck.packet_data.pid << " successful." << std::endl;
+
+                auto tr = m_router->find_routing_transaction_by_id(pck.packet_data.pid);
+                if (tr.has_value() && tr.value()->is_transaction_complete()) {
+                    emit global_routing_success(
+                        tr.value()->get_source(),
+                        tr.value()->get_dest()
+                    );
+                }
             }
 
             // Continue syncing last pending pipes to DSP

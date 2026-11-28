@@ -56,6 +56,7 @@ signals:
     void ui_add_pipe(PendingPipe pipe);
     void synced_to_dsp(uint16_t pid);
     void control_changed(ControlPacket control_data);
+    void global_routing_success(const RouteNode& source, const RouteNode& dest);
 
 private:
     uint16_t gen_pid();

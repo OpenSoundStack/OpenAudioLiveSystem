@@ -81,10 +81,13 @@ void RoutingGridWidget::mouseReleaseEvent(QMouseEvent *event) {
                 m_rows[m_cursor_press_pos.y()].rnode
             );
         } else {
-            add_pending_cell(m_cursor_press_pos);
+            auto source = m_columns[m_cursor_press_pos.x()].rnode;
+            auto dest = m_rows[m_cursor_press_pos.y()].rnode;
+
+            add_pending_cell(source, dest, m_cursor_press_pos);
             emit try_create_route(
-                m_columns[m_cursor_press_pos.x()].rnode,
-                m_rows[m_cursor_press_pos.y()].rnode
+                source,
+                dest
             );
         }
 
@@ -205,8 +208,8 @@ void RoutingGridWidget::draw_dots(QPainter *painter) const {
     painter->restore();
 }
 
-void RoutingGridWidget::add_pending_cell(QPoint grid_pos) {
-    m_grid_state.push_back(RoutingCell{{}, {}, grid_pos, RoutingCellState::ROUTE_PENDING});
+void RoutingGridWidget::add_pending_cell(const RouteNode& source, const RouteNode& dest, QPoint grid_pos) {
+    m_grid_state.push_back(RoutingCell{source, dest, grid_pos, RoutingCellState::ROUTE_PENDING});
 }
 
 void RoutingGridWidget::validate_route(const RouteNode& from, const RouteNode& to) {

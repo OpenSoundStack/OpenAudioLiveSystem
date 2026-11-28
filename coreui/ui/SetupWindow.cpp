@@ -116,7 +116,13 @@ SetupWindow::SetupWindow(ShowManager* sm, SignalWindow* sw, QWidget *parent) :
 
     connect(ui->routing_grid, &RoutingGridWidget::try_create_route, this, [this](const RouteNode& from, const RouteNode& to) {
         std::cout << "Trying to make route " << (int)from.channel << ", " << (int)from.uid << " --> " << (int)to.channel << ", " << (int)to.uid << std::endl;
-        m_sm->create_global_route(from, to);
+        if (m_sm->create_global_route(from, to)) {
+            ui->routing_grid->validate_route(from, to);
+        }
+    });
+
+    connect(m_sm->get_dsp_manager(), &DSPManager::global_routing_success, this, [this](const RouteNode& from, const RouteNode& to) {
+        ui->routing_grid->validate_route(from, to);
     });
 }
 
