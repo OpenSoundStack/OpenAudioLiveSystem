@@ -73,21 +73,22 @@ void RoutingGridWidget::mouseReleaseEvent(QMouseEvent *event) {
         // Check if a route already exists for sink
         // Emit try_create_route if new route, Emit try_move_route if route alredy exists
 
+        auto source = m_columns[m_cursor_press_pos.x()].rnode;
+        auto sink = m_rows[m_cursor_press_pos.y()].rnode;
+
         if (route_exists_on_row(m_cursor_grid_pos.y())) {
-            move_cell_on_row(m_cursor_press_pos.y(), m_cursor_press_pos.x());
+            auto old_source = move_cell_on_row(m_cursor_press_pos.y(), m_cursor_press_pos.x());
+
             emit try_move_route(
-                    {},
-                m_columns[m_cursor_press_pos.x()].rnode,
-                m_rows[m_cursor_press_pos.y()].rnode
+                    sink,
+                    old_source,
+                source
             );
         } else {
-            auto source = m_columns[m_cursor_press_pos.x()].rnode;
-            auto dest = m_rows[m_cursor_press_pos.y()].rnode;
-
-            add_pending_cell(source, dest, m_cursor_press_pos);
+            add_pending_cell(source, sink, m_cursor_press_pos);
             emit try_create_route(
                 source,
-                dest
+                sink
             );
         }
 
@@ -242,11 +243,17 @@ bool RoutingGridWidget::route_exists_on_row(const int row) {
     }) != m_grid_state.end();
 }
 
-void RoutingGridWidget::move_cell_on_row(int row, int new_col) {
+RouteNode RoutingGridWidget::move_cell_on_row(int row, int new_col) {
     auto existing_route = std::find_if(m_grid_state.begin(), m_grid_state.end(), [row](const RoutingCell& pred) {
         return pred.grid_pos.y() == row;
     });
 
+    // Keep track of what was the old route source
+    // so we can properly move the route
+    const RouteNode old_source = existing_route->from;
+
     existing_route->grid_pos.setX(new_col);
     existing_route->state = RoutingCellState::ROUTE_PENDING;
+
+    return old_source;
 }

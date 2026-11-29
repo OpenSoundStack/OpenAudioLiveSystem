@@ -63,7 +63,7 @@ public:
     void add_node(QString node_name, RoutingMode mode, const RouteNode& routing_node);
 signals:
     void try_create_route(const RouteNode& from, const RouteNode& to);
-    void try_move_route(const RouteNode& from, const RouteNode& old_destination, const RouteNode& new_destination);
+    void try_move_route(const RouteNode& to, const RouteNode& old_source, const RouteNode& new_source);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -82,7 +82,7 @@ private:
 
     bool route_exists_on_row(int row);
     void add_pending_cell(const RouteNode& source, const RouteNode& dest, QPoint grid_pos);
-    void move_cell_on_row(int row, int new_col);
+    RouteNode move_cell_on_row(int row, int new_col);
 
     QPoint get_grid_pos(const QPoint& local_pos) const;
 

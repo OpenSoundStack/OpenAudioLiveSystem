@@ -121,6 +121,14 @@ SetupWindow::SetupWindow(ShowManager* sm, SignalWindow* sw, QWidget *parent) :
         }
     });
 
+    connect(ui->routing_grid, &RoutingGridWidget::try_move_route, this, [this](const RouteNode& to, const RouteNode& old_source, const RouteNode& new_source) {
+        std::cout << "Trying to move route " << (int)old_source.channel << ", " << (int)old_source.uid;
+        std::cout << " --> " << (int)to.channel << ", " << (int)to.uid;
+        std::cout << " to new source : " << (int)new_source.channel << ", " << (int)new_source.uid << std::endl;
+
+
+    });
+
     connect(m_sm->get_dsp_manager(), &DSPManager::global_routing_success, this, [this](const RouteNode& from, const RouteNode& to) {
         ui->routing_grid->validate_route(from, to);
     });
