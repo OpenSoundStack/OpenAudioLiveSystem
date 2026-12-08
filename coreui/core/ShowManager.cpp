@@ -272,3 +272,8 @@ bool ShowManager::create_global_route(const RouteNode &from, const RouteNode &to
     auto* router = m_dsp_manager->get_router();
     return router->create_global_route(from, to);
 }
+
+bool ShowManager::move_global_route(const RouteNode &to, const RouteNode &old_source, const RouteNode &new_source) {
+    auto* router = m_dsp_manager->get_router();
+    return router->move_global_route(to, old_source, new_source);
+}

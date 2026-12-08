@@ -126,7 +126,9 @@ SetupWindow::SetupWindow(ShowManager* sm, SignalWindow* sw, QWidget *parent) :
         std::cout << " --> " << (int)to.channel << ", " << (int)to.uid;
         std::cout << " to new source : " << (int)new_source.channel << ", " << (int)new_source.uid << std::endl;
 
-
+        if (m_sm->move_global_route(to, old_source, new_source)) {
+            ui->routing_grid->validate_route(new_source, to);
+        }
     });
 
     connect(m_sm->get_dsp_manager(), &DSPManager::global_routing_success, this, [this](const RouteNode& from, const RouteNode& to) {

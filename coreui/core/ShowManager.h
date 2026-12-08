@@ -55,6 +55,7 @@ public:
     void load_external_plugins();
 
     bool create_global_route(const RouteNode& from, const RouteNode& to);
+    bool move_global_route(const RouteNode& to, const RouteNode& old_source, const RouteNode& new_source);
 
     DSPManager* get_dsp_manager();
     QList<PipeVisualizer*> get_show();
