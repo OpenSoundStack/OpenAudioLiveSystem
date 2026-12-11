@@ -82,7 +82,7 @@ private:
 
     bool route_exists_on_row(int row);
     void add_pending_cell(const RouteNode& source, const RouteNode& dest, QPoint grid_pos);
-    RouteNode move_cell_on_row(int row, int new_col);
+    RouteNode move_cell_on_row(int row, int new_col, const RouteNode& new_source);
 
     QPoint get_grid_pos(const QPoint& local_pos) const;
 

@@ -77,7 +77,7 @@ void RoutingGridWidget::mouseReleaseEvent(QMouseEvent *event) {
         auto sink = m_rows[m_cursor_press_pos.y()].rnode;
 
         if (route_exists_on_row(m_cursor_grid_pos.y())) {
-            auto old_source = move_cell_on_row(m_cursor_press_pos.y(), m_cursor_press_pos.x());
+            auto old_source = move_cell_on_row(m_cursor_press_pos.y(), m_cursor_press_pos.x(), source);
 
             emit try_move_route(
                     sink,
@@ -243,7 +243,7 @@ bool RoutingGridWidget::route_exists_on_row(const int row) {
     }) != m_grid_state.end();
 }
 
-RouteNode RoutingGridWidget::move_cell_on_row(int row, int new_col) {
+RouteNode RoutingGridWidget::move_cell_on_row(int row, int new_col, const RouteNode& new_source) {
     auto existing_route = std::find_if(m_grid_state.begin(), m_grid_state.end(), [row](const RoutingCell& pred) {
         return pred.grid_pos.y() == row;
     });
@@ -254,6 +254,7 @@ RouteNode RoutingGridWidget::move_cell_on_row(int row, int new_col) {
 
     existing_route->grid_pos.setX(new_col);
     existing_route->state = RoutingCellState::ROUTE_PENDING;
+    existing_route->from = new_source;
 
     return old_source;
 }
