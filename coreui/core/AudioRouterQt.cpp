@@ -23,6 +23,17 @@ namespace QtWrapper {
             });
 
             set_control_response_callback([this](ControlResponsePacket& pck, LowLatHeader& hdr) {
+                // Fixed behaviour for control routing as it is internal to router processes
+                if (pck.packet_data.response == ControlResponseCode::ROUTE_OK) {
+                    auto tr = find_routing_transaction_by_id(pck.packet_data.pid);
+                    if (tr.has_value() && tr.value()->is_transaction_complete()) {
+                        emit global_routing_success(
+                            tr.value()->get_source(),
+                            tr.value()->get_dest()
+                        );
+                    }
+                }
+
                 emit control_response_received(pck, hdr);
             });
 

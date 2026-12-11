@@ -26,6 +26,7 @@ public:
 signals:
     void control_received(ControlPacket pck, LowLatHeader hdr);
     void control_response_received(ControlResponsePacket pck, LowLatHeader hdr);
+    void global_routing_success(const RouteNode& from, const RouteNode& to);
 
 private:
     QThread* m_polling_thread;

@@ -22,6 +22,13 @@ bool DSPManager::init_dsp_manager(const NetworkConfig& netconfig) {
     }
 
     connect(
+        m_router, &QtWrapper::AudioRouterQt::global_routing_success,
+        this, [this](const RouteNode& from, const RouteNode& to) {
+            emit global_routing_success(from, to);
+        }
+    );
+
+    connect(
         m_router, &QtWrapper::AudioRouterQt::control_response_received,
         this, [this](ControlResponsePacket pck, LowLatHeader hdr) {
             // Previous channel error management
@@ -52,19 +59,11 @@ bool DSPManager::init_dsp_manager(const NetworkConfig& netconfig) {
                 std::cout << "Last command executed successfully on DSP (ID = " << (int)hdr.sender_uid << ")" << std::endl;
             } else if (pck.packet_data.response == ControlResponseCode::ROUTE_OK) {
                 std::cout << "Routing transaction " << (int)pck.packet_data.pid << " successful." << std::endl;
-
-                auto tr = m_router->find_routing_transaction_by_id(pck.packet_data.pid);
-                if (tr.has_value() && tr.value()->is_transaction_complete()) {
-                    emit global_routing_success(
-                        tr.value()->get_source(),
-                        tr.value()->get_dest()
-                    );
-                }
             }
 
             // Continue syncing last pending pipes to DSP
             sync_queue_to_dsp();
-        }
+        }, Qt::DirectConnection
     );
 
     connect(m_router, &QtWrapper::AudioRouterQt::control_received, this, [this](ControlPacket pck, LowLatHeader hdr) {
